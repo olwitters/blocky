@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Block Scrambler & Recover (Hex)</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f9f9f9; padding: 20px; }
+        h2 { color: #333; }
+        textarea { width: 100%; font-family: monospace; padding: 10px; margin-bottom: 10px; resize: vertical; }
+        input[type=text] { width: 100%; padding: 10px; margin-bottom: 10px; font-size: 16px; }
+        button { padding: 10px 20px; margin-right: 10px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; background-color: #4CAF50; color: white; }
+        button:hover { background-color: #45a049; }
+        #output { background: #eee; padding: 10px; white-space: pre-wrap; word-wrap: break-word; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<h2>Block Scrambler & Recovery Tool (Hex, Reliable)</h2>
+
+<p>Paste your block below and enter your key. Use "Scramble" to hide it safely, "Recover" to get the original block.</p>
+
+<textarea id="block" rows="6" placeholder="Paste ASCII block here"></textarea>
+<input type="text" id="key" placeholder="Enter your memorized key">
+
+<br>
+<button onclick="scramble()">Scramble Block</button>
+<button onclick="recover()">Recover Block</button>
+<button onclick="copyOutput()">Copy Output</button>
+
+<h4>Output:</h4>
+<pre id="output"></pre>
+
+<script>
+// XOR bytes
+function xorBlockBytes(block, key) {
+    let bytes = [];
+    for (let i = 0; i < block.length; i++) {
+        bytes.push(block.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+    }
+    return bytes;
+}
+
+// Convert bytes to hex string
+function bytesToHex(bytes) {
+    return bytes.map(b => ('0' + b.toString(16)).slice(-2)).join('');
+}
+
+// Convert hex string to bytes
+function hexToBytes(hex) {
+    let bytes = [];
+    for (let i = 0; i < hex.length; i += 2) {
+        bytes.push(parseInt(hex.substr(i, 2), 16));
+    }
+    return bytes;
+}
+
+// Scramble block
+function scramble() {
+    let block = document.getElementById('block').value.replace(/\r/g,'');
+    let key = document.getElementById('key').value.trim();
+    if (!block || !key) { alert("Enter both block and key!"); return; }
+    let scrambledBytes = xorBlockBytes(block, key);
+    let hexOutput = bytesToHex(scrambledBytes);
+    document.getElementById('output').textContent = hexOutput;
+}
+
+// Recover block
+function recover() {
+    let block = document.getElementById('block').value.replace(/\r/g,'');
+    let key = document.getElementById('key').value.trim();
+    if (!block || !key) { alert("Enter both block and key!"); return; }
+    try {
+        let bytes = hexToBytes(block);
+        let original = bytes.map((b,i) => String.fromCharCode(b ^ key.charCodeAt(i % key.length))).join('');
+        document.getElementById('output').textContent = original;
+    } catch(e) {
+        alert("Invalid hex input or key!");
+    }
+}
+
+// Copy output
+function copyOutput() {
+    let output = document.getElementById('output');
+    navigator.clipboard.writeText(output.textContent).then(() => {
+        alert("Output copied to clipboard!");
+    });
+}
+</script>
+
+</body>
+</html>
+
